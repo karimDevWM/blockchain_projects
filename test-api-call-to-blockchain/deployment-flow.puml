@@ -1,0 +1,32 @@
+@startuml Deployment Flow
+
+actor User
+participant "Node.js Server\n(Relayer API)" as NodeJS
+participant "Substrate Blockchain" as Blockchain
+participant "Compute Node" as ComputeNode
+
+User -> NodeJS: POST /api/deploy\n{\n  "image": "ubuntu:latest",\n  "cpu_cores": 2,\n  "ram_mb": 4096\n}
+activate NodeJS
+
+NodeJS -> NodeJS: Convert image string to Hex\nstringToHex("ubuntu:latest")
+
+NodeJS -> Blockchain: signAndSend()\ntx: template.requestDeployment(\n  imageAsHex, cpu_cores, ram_mb)
+activate Blockchain
+
+Blockchain -> Blockchain: Process transaction\nStore deployment request
+
+Blockchain -> ComputeNode: Order deployment\n(image, cpu_cores, ram_mb)
+activate ComputeNode
+
+ComputeNode -> ComputeNode: Deploy Docker image\nubuntu:latest
+
+ComputeNode --> Blockchain: Deployment status
+deactivate ComputeNode
+
+Blockchain --> NodeJS: Transaction hash
+deactivate Blockchain
+
+NodeJS --> User: HTTP 200 OK\n{\n  "success": true,\n  "txHash": "0x..."\n}
+deactivate NodeJS
+
+@enduml

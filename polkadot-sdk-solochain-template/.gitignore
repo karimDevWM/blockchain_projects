@@ -1,0 +1,63 @@
+# Rust build artifacts
+/target/
+*.rlib
+*.rmeta
+*.so
+*.dylib
+*.dll
+
+# Cargo lock file (if this is a library)
+# Cargo.lock
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.code-workspace
+.vs/
+*.iml
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Node/JavaScript related (if applicable)
+node_modules/
+package-lock.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+dist/
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# Logs
+*.log
+logs/
+
+# Compiled documentation
+/doc/
+
+# Test outputs
+*.profdata
+*.profraw
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+
+# Wasm build artifacts
+*.wasm
+wasm-pack/
