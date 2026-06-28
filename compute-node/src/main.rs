@@ -38,7 +38,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     
     // Connect to your local Substrate node
-    let client = OnlineClient::<PolkadotConfig>::new().await?;
+    let rpc_url = env::var("RPC_URL").unwrap_or_else(|_| "ws://127.0.0.1:9944".to_string());
+    println!("🔌 Connecting to Substrate node at: {}", rpc_url);
+    let client = OnlineClient::<PolkadotConfig>::from_url(&rpc_url).await?;
     
     println!("👂 Listening for DeploymentRequested events...");
     let mut blocks = client.blocks().subscribe_finalized().await?;

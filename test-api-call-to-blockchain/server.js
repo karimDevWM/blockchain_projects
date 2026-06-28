@@ -11,7 +11,9 @@ let api;
 let alice; 
 
 async function connectToBlockchain() {
-    const wsProvider = new WsProvider('ws://127.0.0.1:9944');
+    const blockchainUrl = process.env.BLOCKCHAIN_URL || 'ws://127.0.0.1:9944';
+    console.log(`🔌 Connecting to blockchain at ${blockchainUrl}`);
+    const wsProvider = new WsProvider(blockchainUrl);
     api = await ApiPromise.create({ provider: wsProvider });
     
     const keyring = new Keyring({ type: 'sr25519' });

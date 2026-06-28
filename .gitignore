@@ -68,3 +68,4 @@ metadata.scale
 
 # IDE cache
 .cargo/
+docs/

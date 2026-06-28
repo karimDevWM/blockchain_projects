@@ -31,7 +31,8 @@ sc-consensus = { version = "0.48.0", default-features = false }
 sc-consensus-aura = { version = "0.49.0", default-features = false }
 sc-consensus-grandpa = { version = "0.34.0", default-features = false }
 sc-executor = { version = "0.42.0", default-features = false }
-sc-network = { version = "0.49.1", default-features = false }
+sc-network = { version = "=0.49.1", default-features = false }
+sc-network-types = { version = "=0.15.3" }
 sc-offchain = { version = "44.0.0", default-features = false }
 sc-service = { version = "0.50.0", default-features = false }
 sc-telemetry = { version = "28.1.0", default-features = false }
@@ -81,4 +82,7 @@ panic = "unwind"
 codegen-units = 1
 inherits = "release"
 lto = true
+
+[patch.crates-io]
+core2 = { git = "https://github.com/technocreatives/core2.git", rev = "545e84bcb0f235b12e21351e0c69767958efe2a7" }
 

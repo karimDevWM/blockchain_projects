@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  polkadot-node:
+    build:
+      context: ./polkadot-sdk-solochain-template
+      dockerfile: Dockerfile
+    container_name: polkadot-node
+    ports:
+      - "9944:9944"
+      - "30333:30333"
+    command:
+      - --dev
+      - --rpc-external
+      - --rpc-methods=unsafe
+      - --rpc-port=9944
+      - --rpc-cors=all
+    networks:
+      - blockchain-net
+
+  compute-node:
+    build:
+      context: ./compute-node
+      dockerfile: Dockerfile
+    container_name: compute-node
+    environment:
+      - RPC_URL=ws://127.0.0.1:9944
+      - GHCR_USERNAME=${GHCR_USERNAME:-}
+      - GHCR_PAT=${GHCR_PAT:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    network_mode: service:polkadot-node
+    restart: on-failure
+    depends_on:
+      - polkadot-node
+
+  test-api-call-to-blockchain:
+    build:
+      context: ./test-api-call-to-blockchain
+      dockerfile: Dockerfile
+    container_name: test-api-call-to-blockchain
+    ports:
+      - "3000:3000"
+    environment:
+      - BLOCKCHAIN_URL=ws://polkadot-node:9944
+    restart: on-failure
+    depends_on:
+      - polkadot-node
+    networks:
+      - blockchain-net
+
+networks:
+  blockchain-net:
+    driver: bridge

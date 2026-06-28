@@ -1,0 +1,73 @@
+{
+  "name": "Blockchain & Node.js Dev Workspace",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    // 1. Install Node.js (v20) & npm for 'test-api-call-to-blockchain'
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    },
+    // 2. Enable Docker-outside-of-Docker so the 'compute-node' project can control 
+    // your host's Docker daemon. This mounts the host's Docker socket and adds 
+    // the vscode user to the docker group automatically.
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+      "moby": true,
+      "version": "latest"
+    }
+  },
+  // 3. Port Forwarding Configuration
+  // Map container ports to your host computer automatically:
+  "forwardPorts": [3000, 9944, 30333],
+  "portsAttributes": {
+    "3000": {
+      "label": "Express API (Relayer)",
+      "onAutoForward": "notify"
+    },
+    "9944": {
+      "label": "Substrate Node RPC",
+      "onAutoForward": "notify"
+    },
+    "30333": {
+      "label": "Substrate Node P2P Connection",
+      "onAutoForward": "silent"
+    }
+  },
+  // 4. Extension & IDE Configuration
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+        "serayuzgur.crates",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "jebbs.plantuml"
+      ],
+      "settings": {
+        // Crucial: Tell rust-analyzer where to find the Rust projects
+        // because they are in subdirectories instead of the root directory.
+        "rust-analyzer.linkedProjects": [
+          "compute-node/Cargo.toml",
+          "polkadot-sdk-solochain-template/Cargo.toml"
+        ],
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  // 5. Build Cache and Configuration Mounts
+  // - Cargo caches: Prevent re-downloading crates every time you rebuild the container.
+  // - .gemini bind mount: Direct link to your host's .gemini configuration directory.
+  //   This carries over your authentication tokens, settings, and global customizations
+  //   so you don't need to run through the login flow inside the container.
+  "mounts": [
+    "source=cargo-cache,target=/usr/local/cargo/registry,type=volume",
+    "source=cargo-git-cache,target=/usr/local/cargo/git,type=volume",
+    "source=${localEnv:HOME}/.gemini,target=/home/vscode/.gemini,type=bind,consistency=cached"
+  ],
+  // 6. Post-installation Hooks
+  // Run 'npm install' inside the Express app folder once the container starts up.
+  "postCreateCommand": "cd test-api-call-to-blockchain && npm install",
+  // 7. Security Context
+  "remoteUser": "vscode"
+}
